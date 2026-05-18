@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoPilot - Portfolio Tracker</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <nav class="nav">
+        <a class="brand" href="#home">
+            <span class="brand-mark">C</span>
+            <span>CryptoPilot</span>
+        </a>
+        <div class="nav-actions">
+            <button class="icon-btn" id="themeToggle" title="Toggle dark mode">☾</button>
+            <button class="ghost-btn auth-only hidden" id="logoutBtn">Logout</button>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero" id="home">
+            <div class="hero-copy">
+                <p class="eyebrow">B.Tech Mini Project</p>
+                <h1>CryptoPilot</h1>
+                <p class="hero-text">Track crypto investments, live prices, profit and loss, charts, watchlists, and portfolio reports from one local dashboard.</p>
+                <div class="hero-actions">
+                    <a href="#auth" class="primary-btn">Start Tracking</a>
+                    <a href="#features" class="secondary-btn">View Features</a>
+                </div>
+            </div>
+            <div class="hero-board" aria-label="Portfolio preview">
+                <div class="ticker-row"><span>BTC</span><strong>$67,240</strong><em>+2.8%</em></div>
+                <div class="ticker-row"><span>ETH</span><strong>$3,460</strong><em>+1.4%</em></div>
+                <div class="ticker-row"><span>SOL</span><strong>$153</strong><em>-0.7%</em></div>
+                <div class="pulse-line"></div>
+            </div>
+        </section>
+
+        <section class="feature-band" id="features">
+            <div class="feature-grid">
+                <article><span>01</span><h3>Live Prices</h3><p>CoinGecko API integration with search and current USD prices.</p></article>
+                <article><span>02</span><h3>Portfolio P/L</h3><p>Automatic investment, current value, and profit/loss calculations.</p></article>
+                <article><span>03</span><h3>Charts</h3><p>Allocation pie chart and historical line chart using Chart.js.</p></article>
+                <article><span>04</span><h3>Reports</h3><p>Export a clean PDF summary of holdings and totals.</p></article>
+            </div>
+        </section>
+
+        <section class="auth-section" id="auth">
+            <div class="auth-panel">
+                <div>
+                    <p class="eyebrow">Secure Local Login</p>
+                    <h2>Use demo data or create your own account.</h2>
+                    <p>Demo login: <strong>demo@crypto.test</strong> / <strong>demo1234</strong></p>
+                </div>
+                <form id="authForm">
+                    <div class="tabs">
+                        <button type="button" class="tab active" data-mode="login">Login</button>
+                        <button type="button" class="tab" data-mode="signup">Signup</button>
+                    </div>
+                    <label class="signup-field hidden">Name<input type="text" id="name" placeholder="Your name"></label>
+                    <label>Email<input type="email" id="email" value="demo@crypto.test" required></label>
+                    <label>Password<input type="password" id="password" value="demo1234" required></label>
+                    <button class="primary-btn full" type="submit" id="authSubmit">Login</button>
+                    <p class="message" id="authMessage"></p>
+                </form>
+            </div>
+        </section>
+
+        <section class="dashboard hidden" id="dashboard">
+            <div class="dashboard-head">
+                <div>
+                    <p class="eyebrow">Dashboard</p>
+                    <h2 id="welcomeTitle">Portfolio Overview</h2>
+                </div>
+                <div class="dash-actions">
+                    <button class="secondary-btn" id="refreshBtn">Refresh Prices</button>
+                    <button class="primary-btn" id="exportBtn">Export PDF</button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat"><span>Total Investment</span><strong id="totalInvestment">$0</strong></div>
+                <div class="stat"><span>Current Value</span><strong id="currentValue">$0</strong></div>
+                <div class="stat"><span>Profit / Loss</span><strong id="profitLoss">$0</strong></div>
+                <div class="stat"><span>Assets</span><strong id="assetCount">0</strong></div>
+            </div>
+
+            <div class="work-grid">
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>Add / Edit Asset</h3>
+                        <button class="ghost-btn" id="clearFormBtn">Clear</button>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" id="coinSearch" placeholder="Search coin e.g. bitcoin">
+                        <div class="search-results" id="searchResults"></div>
+                    </div>
+                    <form id="assetForm" class="asset-form">
+                        <input type="hidden" id="assetId">
+                        <input type="hidden" id="coinId">
+                        <div class="form-row">
+                            <label>Coin<input type="text" id="coinName" placeholder="Select from search" required></label>
+                            <label>Symbol<input type="text" id="symbol" placeholder="BTC" required></label>
+                        </div>
+                        <div class="form-row">
+                            <label>Quantity<input type="number" step="any" id="quantity" required></label>
+                            <label>Buy Price USD<input type="number" step="any" id="buyPrice" required></label>
+                        </div>
+                        <label>Buy Date<input type="date" id="buyDate" required></label>
+                        <label>Notes<textarea id="notes" rows="3" placeholder="Optional notes"></textarea></label>
+                        <button class="primary-btn full" type="submit">Save Asset</button>
+                    </form>
+                </section>
+
+                <section class="panel chart-panel">
+                    <div class="panel-head">
+                        <h3>Portfolio Allocation</h3>
+                    </div>
+                    <canvas id="allocationChart"></canvas>
+                </section>
+
+                <section class="panel chart-panel wide">
+                    <div class="panel-head">
+                        <h3>Historical Price</h3>
+                        <select id="historySelect"></select>
+                    </div>
+                    <canvas id="historyChart"></canvas>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>AI Trend Estimate</h3>
+                    </div>
+                    <div class="prediction" id="predictionBox">Select an asset to view simple trend prediction.</div>
+                </section>
+            </div>
+
+            <section class="panel table-panel">
+                <div class="panel-head">
+                    <h3>Assets</h3>
+                    <span id="priceStatus">Prices update from CoinGecko.</span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Coin</th>
+                                <th>Qty</th>
+                                <th>Buy Price</th>
+                                <th>Live Price</th>
+                                <th>Value</th>
+                                <th>P/L</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assetTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="bottom-grid">
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>Watchlist</h3>
+                    </div>
+                    <div class="watch-search">
+                        <form id="watchForm" class="inline-form">
+                            <input type="text" id="watchSearch" placeholder="Search coin to add">
+                            <button class="secondary-btn" type="submit">Add</button>
+                        </form>
+                        <div class="search-results" id="watchResults"></div>
+                    </div>
+                    <div id="watchlist" class="watchlist"></div>
+                </section>
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>Transaction History</h3>
+                    </div>
+                    <div id="transactions" class="transactions"></div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+    <script src="/js/app.js"></script>
+</body>
+</html>
